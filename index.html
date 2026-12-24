@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Breaker</title>
+<style>
+body{margin:0;background:#111;color:#fff;text-align:center;font-family:sans-serif}
+canvas{width:100%;max-width:360px;background:#000;touch-action:none}
+</style>
+</head>
+<body>
+<p id="info" aria-live="polite">Tap the game to start</p>
+<canvas id="c" width="360" height="500" tabindex="0" aria-label="Brick breaker game. Use left and right arrows to move, Space to start."></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
+let px,bx,by,dx,dy,bricks,score,run=false;
+function reset(){
+  px=140;bx=180;by=460;dx=3;dy=-4;score=0;bricks=[];
+  for(let r=0;r<5;r++)for(let k=0;k<6;k++)bricks.push({x:6+k*59,y:30+r*24});
+}
+function start(){if(!run){reset();run=true;info.textContent='Score: 0';}}
+function move(n){px=Math.max(0,Math.min(280,n));}
+function point(e){const b=c.getBoundingClientRect();move((e.clientX-b.left)*360/b.width-40);}
+c.onpointerdown=e=>{start();point(e);};
+c.onpointermove=point;
+document.onkeydown=e=>{
+  if(e.key==='ArrowLeft')move(px-25);
+  if(e.key==='ArrowRight')move(px+25);
+  if(e.key===' '){e.preventDefault();start();}
+};
+function end(t){run=false;info.textContent=t+' Score: '+score+'. Tap to play again';}
+function loop(){
+  if(run){
+    bx+=dx;by+=dy;
+    if(bx<7||bx>353)dx=-dx;
+    if(by<7)dy=-dy;
+    if(dy>0&&by>=473&&by<=485&&bx>px&&bx<px+80){dy=-dy;dx=(bx-px-40)/8;}
+    const i=bricks.findIndex(b=>bx>b.x&&bx<b.x+53&&by>b.y&&by<b.y+18);
+    if(i>=0){bricks.splice(i,1);dy=-dy;info.textContent='Score: '+(++score);}
+    if(!bricks.length)end('You win!');
+    else if(by>500)end('Game over.');
+  }
+  x.clearRect(0,0,360,500);
+  x.fillStyle='orange';bricks.forEach(b=>x.fillRect(b.x,b.y,53,18));
+  x.fillStyle='white';x.fillRect(px,480,80,10);
+  x.beginPath();x.arc(bx,by,7,0,7);x.fill();
+  requestAnimationFrame(loop);
+}
+reset();loop();
+</script>
+</body>
+</html>
